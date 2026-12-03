@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="bar list-head">
+  <div class="page-head">
+    <p class="eyebrow">{{ table|replace('_', ' ')|title }} management</p>
+    <h1>{{ title }}</h1>
+    <p class="muted">Review and manage {{ title|lower }} records.</p>
+  </div>
+  {% if session.user %}<a class="btn" href="{{ url_for('crud.edit', table=table) }}"><span aria-hidden="true">+</span> Add {{ title|lower }}</a>{% endif %}
+</div>
+<div class="scroll">
+<table>
+  <thead><tr><th>ID</th>{% for f in fs %}<th>{{ f.label }}</th>{% endfor %}{% if session.user %}<th>Actions</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for r in page.items %}
+    <tr>
+      <td>{{ r.id }}</td>
+      {% for f in fs %}{% set v = r|attr(f.attr) %}
+        <td>{% if f.kind == 'checkbox' %}{{ 'Yes' if v else 'No' }}{% else %}{{ v if v is not none else '' }}{% endif %}</td>
+      {% endfor %}
+      {% if session.user %}
+      <td class="act">
+        <a href="{{ url_for('crud.edit', table=table, id=r.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('crud.delete', table=table, id=r.id) }}" onsubmit="return confirm('Delete this record?')">
+          <input type="hidden" name="_csrf" value="{{ csrf }}"><button class="link danger">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td class="empty-cell" colspan="99">No {{ title|lower }} records yet.{% if session.user %} Use the Add button to create the first one.{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="pager">
+  {% if page.has_prev %}<a href="?page={{ page.prev_num }}">Previous</a>{% endif %}
+  <span>Page {{ page.page }} of {{ page.pages or 1 }}</span>
+  {% if page.has_next %}<a href="?page={{ page.next_num }}">Next</a>{% endif %}
+</div>
+{% endblock %}

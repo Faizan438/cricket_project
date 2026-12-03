@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Overview{% endblock %} | Boundary Cricket Operations</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ 'auth-page' if request.endpoint == 'login' else 'app-page' }}">
+{% if request.endpoint != 'login' %}
+<header class="top">
+  <a class="brand" href="{{ url_for('crud.home') }}">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-copy">Boundary<small>Cricket operations</small></span>
+  </a>
+  <div class="top-meta">
+    <span class="season-tag">LEAGUE MANAGEMENT · WORKSPACE</span>
+    {% if session.user %}
+      <div class="account">
+        <span class="avatar" aria-hidden="true">{{ session.user[:1] }}</span>
+        <span class="account-name">{{ session.user }}</span>
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="link">Log out</button></form>
+      </div>
+    {% else %}<a class="btn btn-secondary" href="{{ url_for('login') }}">Log in</a>{% endif %}
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Management sections">
+    <p class="side-label">Workspace</p>
+    <div class="side-group">
+      <a class="{{ 'active' if request.endpoint == 'crud.home' else '' }}" href="{{ url_for('crud.home') }}" {% if request.endpoint == 'crud.home' %}aria-current="page"{% endif %}>Overview</a>
+    </div>
+    {% for group, tables in GROUPS.items() %}
+      <details class="side-group" {% if (request.view_args or {}).get('table') in tables %}open{% endif %}>
+        <summary>{{ group }}</summary>
+        {% for t in tables %}
+          <a class="{{ 'active' if (request.view_args or {}).get('table') == t else '' }}" href="{{ url_for('crud.index', table=t) }}" {% if (request.view_args or {}).get('table') == t %}aria-current="page"{% endif %}>{{ t|replace('_', ' ')|title }}</a>
+        {% endfor %}
+      </details>
+    {% endfor %}
+  </nav>
+{% endif %}
+<main{% if request.endpoint == 'login' %} class="auth-main"{% endif %}>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}" role="status">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if request.endpoint != 'login' %}
+</div>
+{% endif %}
+</body>
+</html>

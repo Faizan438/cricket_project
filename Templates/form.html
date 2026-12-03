@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if obj else 'Add' }} {{ title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">{{ title }} management</p>
+  <h1>{{ 'Edit' if obj else 'Add' }} {{ title|lower }}</h1>
+  <p class="muted">Enter the details below to {{ 'update this' if obj else 'create a new' }} {{ title|lower }} record.</p>
+</div>
+<section class="form-panel">
+<form method="post" class="form" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  {% for f in fs %}
+  <label>{{ f.label }}{% if f.kind != 'checkbox' %} (required){% endif %}
+    {% if f.kind == 'select' %}
+      <select name="{{ f.name }}" required>
+        <option value="">Choose one</option>
+        {% for o in options[f.name] %}<option value="{{ o.id }}" {{ 'selected' if cur.get(f.name)|string == o.id|string }}>{{ o }}</option>{% endfor %}
+      </select>
+    {% elif f.kind == 'checkbox' %}
+      <input type="checkbox" name="{{ f.name }}" {{ 'checked' if cur.get(f.name) }}>
+    {% else %}
+      <input type="{{ f.kind }}" name="{{ f.name }}" value="{{ cur.get(f.name, '') }}" required {% if f.kind == 'date' %}min="{{ today }}"{% elif f.kind == 'number' %}step="any" min="0"{% endif %}>
+    {% endif %}
+    {% if errs.get(f.name) %}<small class="err">{{ errs[f.name] }}</small>{% endif %}
+  </label>
+  {% endfor %}
+  <div class="form-actions"><button class="btn">Save {{ title|lower }}</button><a href="{{ url_for('crud.index', table=table) }}">Cancel</a></div>
+</form>
+</section>
+{% endblock %}

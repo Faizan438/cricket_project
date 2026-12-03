@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<section class="dashboard-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Clubhouse overview</p>
+    <h1>Every part of your game, in one place.</h1>
+    <p>Manage your competition, people, matchday operations and performance from one clear workspace.</p>
+  </div>
+  <div class="hero-count">
+    <strong>{{ total }}</strong>
+    <span>connected data modules</span>
+  </div>
+</section>
+{% for group, tables in GROUPS.items() %}
+  <div class="section-heading">
+    <div>
+      <h2>{{ group }}</h2>
+      <p>Browse and manage {{ group|lower }} records</p>
+    </div>
+  </div>
+  <div class="grid">
+    {% for t in tables %}
+      <a class="tile" href="{{ url_for('crud.index', table=t) }}"><b>{{ counts[t] }}</b><span>{{ t|replace('_', ' ')|title }}</span></a>
+    {% endfor %}
+  </div>
+{% endfor %}
+{% endblock %}
